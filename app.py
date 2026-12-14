@@ -28,7 +28,11 @@ HTML_TEMPLATE = """
       <h1 class="text-4xl font-extrabold text-blue-400">⚡ AdGenius AI</h1>
       <p class="text-slate-400 mt-2">Generate high-converting Meta Ads, angles, and targeting in 10 seconds.</p>
     </header>
-
+<div class="text-center my-4">
+  <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="inline-block bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-2 px-6 rounded-full transition-all shadow-lg transform hover:scale-105">
+    🎁 Get Lifetime Access - Only $19
+  </a>
+</div>
     <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl mb-8">
       <div class="space-y-4">
         <div>
