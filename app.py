@@ -88,3 +88,6 @@ HTML_TEMPLATE = """
             <p class="text-sm text-slate-300"><strong>Demographics:</strong> ${data.targeting.demographics}</p>
             <p class="text-sm text-slate-300 mt-1"><strong>Interests:</strong> ${data.targeting.interests.join(', ')}</p>
           </div>
+    </body>
+    </html>
+"""
