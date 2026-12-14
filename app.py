@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-app = Flask(name)
+app = Flask(__name__)
 
 # Initialize Google GenAI client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
