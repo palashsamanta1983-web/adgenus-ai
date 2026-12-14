@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-app = Flask(__name__)
+app = Flask(name)
 
 # Initialize Google GenAI client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -28,12 +28,6 @@ HTML_TEMPLATE = """
       <h1 class="text-4xl font-extrabold text-blue-400">⚡ AdGenius AI</h1>
       <p class="text-slate-400 mt-2">Generate high-converting Meta Ads, angles, and targeting in 10 seconds.</p>
     </header>
-    <div class="text-center my-4">
-  <"https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc">
-    🎁 Get Lifetime Access - Only $19
-  </a>
-</div>
-
 
     <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl mb-8">
       <div class="space-y-4">
@@ -84,94 +78,9 @@ HTML_TEMPLATE = """
         }
 
         const container = document.getElementById('results');
-        container.innerHTML = 
+        container.innerHTML =
           <div class="bg-slate-800 border border-slate-700 p-6 rounded-xl">
             <h3 class="text-lg font-bold text-blue-400 mb-2">🎯 Recommended Meta Audience Targeting</h3>
             <p class="text-sm text-slate-300"><strong>Demographics:</strong> ${data.targeting.demographics}</p>
             <p class="text-sm text-slate-300 mt-1"><strong>Interests:</strong> ${data.targeting.interests.join(', ')}</p>
           </div>
-        ;
-
-        data.variations.forEach((v, idx) => {
-          container.innerHTML += `
-            <div class="bg-slate-800 border border-slate-700 p-6 rounded-xl">
-<span class="inline-block bg-blue-900/60 text-blue-300 text-xs px-2.5 py-1 rounded font-semibold mb-3">Angle ${idx + 1}: ${v.angle}</span>
-              <p class="text-sm font-semibold text-slate-400">Scroll-Stopping Hook:</p>
-              <p class="font-bold text-white mb-3">"${v.hook}"</p>
-              <p class="text-sm font-semibold text-slate-400">Primary Ad Copy:</p>
-              <p class="text-slate-200 whitespace-pre-line mb-3">${v.body}</p>
-              <p class="text-sm font-semibold text-slate-400">Call to Action:</p>
-              <p class="text-emerald-400 font-semibold mb-3">${v.cta}</p>
-              <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800">
-                <p class="text-xs font-semibold text-slate-400 mb-1">🖼️ AI Creative / Image Prompt:</p>
-                <p class="text-xs text-slate-300 font-mono">${v.image_prompt}</p>
-              </div>
-            </div>
-          `;
-        });
-
-        container.classList.remove('hidden');
-      } catch (err) {
-        alert("Failed to connect to backend: " + err.message);
-      } finally {
-        document.getElementById('btnText').classList.remove('hidden');
-        document.getElementById('btnLoader').classList.add('hidden');
-      }
-    }
-  </script>
-</body>
-</html>
-"""
-
-@app.route("/")
-def home():
-    return render_template_string(HTML_TEMPLATE)
-
-@app.route("/api/generate", methods=["POST"])
-def generate():
-    data = request.get_json() or {}
-    name = data.get("product_name")
-    desc = data.get("description")
-
-    if not name or not desc:
-        return jsonify({"error": "Missing product_name or description"}), 400
-
-    prompt = f"""
-    You are a world-class Direct Response Copywriter and Meta Ads specialist.
-    Create a high-performing Meta Ad campaign for:
-    Product: {name}
-    Description: {desc}
-
-    Return a valid JSON object matching this schema:
-    {{
-      "targeting": {{
-        "demographics": "Target age, gender, locations",
-        "interests": ["Meta Interest 1", "Meta Interest 2", "Meta Interest 3"]
-      }},
-      "variations": [
-        {{
-          "angle": "e.g., Pain-point, Social Proof, or Urgency",
-          "hook": "First 3-second visual or text hook",
-          "body": "Persuasive primary copy",
-          "cta": "Recommended CTA button",
-          "image_prompt": "Photorealistic prompt for an AI image generator to make the ad creative"
-        }}
-      ]
-    }}
-    Provide 3 distinct ad angle variations.
-    """
-
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json"
-            )
-        )
-        return jsonify(json.loads(response.text))
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
