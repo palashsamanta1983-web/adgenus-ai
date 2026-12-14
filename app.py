@@ -27,7 +27,7 @@ TEMPLATE = """
         </header>
 
         <div class="text-center my-4">
-            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="inline-block bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-2 px-6 rounded-full transition-all shadow-lg transform hover:scale-105">
+            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUIos2AuE1IsWsmw0sEBkAzsSjx7UWv0C95oc" target="_blank" class="inline-block bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-2 px-6 rounded-full transition-all shadow-lg transform hover:scale-105">
                 🎁 Get Lifetime Access - Only $19
             </a>
         </div>
