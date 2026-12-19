@@ -5,7 +5,7 @@ from google import genai
 
 load_dotenv()
 
-app = Flask(_name_)
+app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "socialgenius_secret_key_12345")
 
 # Initialize Gemini Client
