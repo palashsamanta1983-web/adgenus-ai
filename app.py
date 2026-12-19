@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template_string, 
+from flask import Flask, render_template_string
 request, session
 from dotenv import load_dotenv
 from google import genai
