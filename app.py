@@ -27,7 +27,7 @@ HTML_TEMPLATE = """
                 <h1 class="text-2xl font-bold text-blue-400">⚡ Social Genius AI</h1>
                 <p class="text-xs text-gray-400">Generate winning Meta Ads in seconds</p>
             </div>
-            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-lg shadow-md transition text-sm">
+            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUIos2AuE1IsWsmw0sEBkAzsSjx7UWv0C95oc" target="_blank" class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-lg shadow-md transition text-sm">
                 Get Lifetime Access ($19)
             </a>
         </div>
@@ -42,7 +42,7 @@ HTML_TEMPLATE = """
         <div class="bg-gradient-to-r from-yellow-500 to-amber-600 p-6 rounded-xl text-center text-black shadow-lg mb-6">
             <h2 class="text-2xl font-black mb-2">🔒 Free Trial Limit Reached!</h2>
             <p class="font-medium mb-4">You've experienced the power of Social Genius AI. Unlock unlimited lifetime ad generations for a one-time payment.</p>
-            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="inline-block bg-black hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-xl transition transform hover:scale-105">
+            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUIos2AuE1IsWsmw0sEBkAzsSjx7UWv0C95oc" target="_blank" class="inline-block bg-black hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-xl transition transform hover:scale-105">
                 👉 Upgrade to Lifetime Access for $19
             </a>
         </div>
