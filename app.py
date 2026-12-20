@@ -8,7 +8,6 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "socialgenius_secret_key_12345")
 
-# Initialize Gemini Client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 HTML_TEMPLATE = """
@@ -17,200 +16,114 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Genius AI - Meta Ad Copy Generator</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f4f6f8;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            background: #ffffff;
-            max-width: 650px;
-            width: 100%;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            box-sizing: border-box;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #eef0f2;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .logo {
-            font-size: 22px;
-            font-weight: 700;
-            color: #1a1a1a;
-            margin: 0;
-        }
-        .btn-upgrade {
-            background-color: #28a745;
-            color: #ffffff !important;
-            padding: 10px 18px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-            display: inline-block;
-        }
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #333333;
-            font-size: 14px;
-        }
-        input[type="text"], textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccd0d5;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-            margin-bottom: 16px;
-        }
-        button {
-            width: 100%;
-            background-color: #0066cc;
-            color: #ffffff;
-            border: none;
-            padding: 14px;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #0052a3;
-        }
-        .counter {
-            color: #666;
-            font-size: 13px;
-            text-align: center;
-            margin-top: 10px;
-        }
-        .paywall-box {
-            background-color: #fff3cd;
-            border: 2px solid #ffeeba;
-            color: #856404;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            text-align: center;
-        }
-        .result-box {
-            margin-top: 25px;
-            padding: 20px;
-            background: #f8f9fa;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            white-space: pre-wrap;
-            font-size: 14px;
-            line-height: 1.6;
-            color: #2d3748;
-        }
-    </style>
+    <title>Social Genius AI - High-Converting Meta Ads Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1 class="logo">⚡ Social Genius AI</h1>
-            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="btn-upgrade">
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center py-10 px-4">
+
+    <div class="max-w-2xl w-full bg-gray-800 p-8 rounded-xl shadow-2xl border border-gray-700">
+        <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+            <div>
+                <h1 class="text-2xl font-bold text-blue-400">⚡ Social Genius AI</h1>
+                <p class="text-xs text-gray-400">Generate winning Meta Ads in seconds</p>
+            </div>
+            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-lg shadow-md transition text-sm">
                 Get Lifetime Access ($19)
             </a>
         </div>
 
-        <p style="color: #555; font-size: 14px; margin-top: 0; margin-bottom: 20px;">
-            Generate high-converting Meta Ad hooks, primary copy, and targeting ideas with Gemini AI.
-        </p>
-
-        {% if limit_reached %}
-        <div class="paywall-box">
-            <h3 style="margin: 0 0 10px 0;">🔒 Free Trial Limit Reached</h3>
-            <p style="margin: 0 0 15px 0;">You have used your 3 free generations! Upgrade to Lifetime Unlimited Access to generate unlimited ad copy and targeting angles.</p>
-            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="btn-upgrade" style="font-size: 16px; padding: 12px 24px;">
-                Unlock Unlimited Access for $19 →
-            </a>
+        {% if usage_count is defined and not paywall %}
+        <div class="mb-4 bg-gray-700 p-3 rounded-lg text-center text-sm">
+            Free Trial Usage: <span class="font-bold text-blue-400">{{ usage_count }}/3</span> free generations used
         </div>
-        {% else %}
-        <form method="POST">
-            <label for="product">What product or service are you advertising?</label>
-            <input type="text" id="product" name="product" placeholder="e.g., Wireless noise-canceling headphones" required>
-
-            <label for="audience">Who is your target audience?</label>
-            <textarea id="audience" name="audience" rows="3" placeholder="e.g., Remote workers, commuters, and frequent travelers aged 22-45" required></textarea>
-
-            <button type="submit">Generate Ad Campaign</button>
-            <p class="counter">Free trial uses remaining: <strong>{{ remaining }} / 3</strong></p>
-        </form>
         {% endif %}
 
+        {% if paywall %}
+        <div class="bg-gradient-to-r from-yellow-500 to-amber-600 p-6 rounded-xl text-center text-black shadow-lg mb-6">
+            <h2 class="text-2xl font-black mb-2">🔒 Free Trial Limit Reached!</h2>
+            <p class="font-medium mb-4">You've experienced the power of Social Genius AI. Unlock unlimited lifetime ad generations for a one-time payment.</p>
+            <a href="https://buy.polar.sh/polar_cl_YpV6u8JUlos2AuE1lsWsmw0sEBkAzsSjx7UWvOC95oc" target="_blank" class="inline-block bg-black hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-xl transition transform hover:scale-105">
+                👉 Upgrade to Lifetime Access for $19
+            </a>
+        </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300">Product / Service Name</label>
+                <input type="text" name="product_name" required placeholder="e.g. EcoGlow Solar Lamp" class="w-full mt-1 p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300">Target Audience</label>
+                <input type="text" name="target_audience" required placeholder="e.g. Homeowners, outdoor lovers" class="w-full mt-1 p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300">Main Benefit / Offer</label>
+                <input type="text" name="benefit" required placeholder="e.g. Save $50/mo on electric bills" class="w-full mt-1 p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <button type="submit" {% if paywall %}disabled{% endif %} class="w-full {% if paywall %}bg-gray-600 cursor-not-allowed{% else %}bg-blue-600 hover:bg-blue-700{% endif %} text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-200">
+                {% if paywall %}Trial Expired - Please Upgrade Above{% else %}✨ Generate Meta Ad Campaign{% endif %}
+            </button>
+        </form>
+
         {% if result %}
-        <div class="result-box">
-            <h3 style="margin-top: 0;">🎯 Your Generated Ad Campaign</h3>
-            {{ result }}
+        <div class="mt-8 p-6 bg-gray-900 rounded-xl border border-gray-700">
+            <h2 class="text-xl font-bold mb-4 text-green-400">🔥 Your Generated Ad Campaign:</h2>
+            <div class="text-gray-200 whitespace-pre-wrap leading-relaxed">{{ result }}</div>
         </div>
         {% endif %}
     </div>
+
 </body>
 </html>
 """
 
-@app.route('/', methods=['GET', 'POST'])
-def index():
-    if 'generations_used' not in session:
-        session['generations_used'] = 0
+@app.route("/", methods=["GET", "POST"])
+def home():
+    if "usage_count" not in session:
+        session["usage_count"] = 0
 
+    paywall = session["usage_count"] >= 3
     result = None
-    limit_reached = False
 
-    if request.method == 'POST':
-        if session['generations_used'] >= 3:
-            limit_reached = True
-        else:
-            product = request.form.get('product', '')
-            audience = request.form.get('audience', '')
+    if request.method == "POST":
+        if paywall:
+            return render_template_string(HTML_TEMPLATE, paywall=True, usage_count=session["usage_count"])
 
-            prompt = f"""
-            You are a world-class direct response Meta Ads copywriter.
-            Create high-converting ad hooks, primary copy, targeting suggestions, and image prompts for:
-            Product: {product}
-            Target Audience: {audience}
+        product_name = request.form.get("product_name")
+        target_audience = request.form.get("target_audience")
+        benefit = request.form.get("benefit")
 
-            Provide:
-            1. 3 Scroll-Stopping Hooks
-            2. High-Converting Primary Text (Story / Problem-Agitation-Solution)
-            3. 2 Headlines & Call to Action (CTA)
-            4. Detailed Meta Ad Audience Targeting Recommendations (Interests, Demographics)
-            5. Creative / Image Ideas for the ad
-            """
+        prompt = f"""
+You are an expert Meta Ads copywriter. Create a complete, high-converting Meta ad campaign for:
+- Product Name: {product_name}
+- Target Audience: {target_audience}
+- Main Benefit / Offer: {benefit}
 
+Provide:
+1. 3 Scroll-Stopping Hooks
+2. Primary Text (using AIDA framework: Attention, Interest, Desire, Action)
+3. 2 Headlines (short & punchy)
+4. Recommended Call-to-Action (CTA) Button
+5. Detailed Audience Targeting Suggestions (Interests & Demographics)
+6. 1 Image/Video Creative Concept & Prompt
+"""
+        try:
             response = client.models.generate_content(
-                model='gemini-2.5-flash',
-                contents=prompt
+                model="gemini-2.5-flash",
+                contents=prompt,
             )
             result = response.text
-            session['generations_used'] += 1
+            session["usage_count"] += 1
+            if session["usage_count"] >= 3:
+                paywall = True
+        except Exception as e:
+            result = f"Error generating ad: {str(e)}"
 
-    remaining = max(0, 3 - session.get('generations_used', 0))
-    if session.get('generations_used', 0) >= 3:
-        limit_reached = True
+    return render_template_string(HTML_TEMPLATE, result=result, paywall=paywall, usage_count=session.get("usage_count", 0))
 
-    return render_template_string(
-        HTML_TEMPLATE,
-        result=result,
-        remaining=remaining,
-        limit_reached=limit_reached
-    )
-
-if _name_ == '_main_':
+if __name__ == "__main__":
     app.run(debug=True)
