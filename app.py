@@ -128,6 +128,12 @@ fbq('track', 'PageView');
         <div class="mt-8 p-6 bg-gray-900 rounded-xl border border-gray-700">
             <h2 class="text-xl font-bold mb-4 text-green-400">🔥 Your Generated Ad Campaign:</h2>
             <div class="text-gray-200 whitespace-pre-wrap leading-relaxed">{{ result_html }}</div>
+            <form action="/download-pdf" method="POST" class="mt-6">
+    <textarea name="campaign_text" class="hidden">{{ result }}</textarea>
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg">
+        📄 Download Campaign as PDF
+    </button>
+</form>
         </div>
         {% endif %}
     </div>
@@ -135,6 +141,8 @@ fbq('track', 'PageView');
 </body>
 </html>
 """
+
+
 
 @app.route("/", methods=["GET", "POST"])
 def home():
@@ -144,9 +152,14 @@ def home():
     paywall = session["usage_count"] >= 3
     result = None
     result_html = None
+
     if request.method == "POST":
         if paywall:
-            return render_template_string(HTML_TEMPLATE, paywall=True, usage_count=session["usage_count"])
+            return render_template_string(
+                HTML_TEMPLATE,
+                paywall=True,
+                usage_count=session["usage_count"]
+            )
 
         product_name = request.form.get("product_name")
         target_audience = request.form.get("target_audience")
@@ -154,91 +167,133 @@ def home():
         benefit = request.form.get("benefit")
 
         prompt = f"""
-You are a senior Meta Ads strategist and performance copywriter.
+You are a senior Meta Ads strategist and performance marketing expert.
 
-Create a professional, practical and product-specific Meta Ads campaign using ONLY the information supplied below.
+Create a professional, practical and conversion-focused Meta Ads campaign using ONLY the information supplied below.
 
-BUSINESS INFORMATION:
-- Product / Service: {product_name}
-- Target Audience: {target_audience}
-- Main Benefit / Offer: {benefit}
-
-IMPORTANT RULES:
-1. Never invent product features, prices, discounts, guarantees, statistics or customer results.
-2. Never assume a country, city or geographic market. Use only locations explicitly provided.
-3. Make all ad copy relevant to the supplied product and audience.
-4. Avoid generic AI-generated language and exaggerated promises.
-5. If information is missing, clearly mention what needs confirmation.
-6. Keep the copy natural, persuasive and suitable for Meta advertising policies.
-
-GENERATE THESE SECTIONS:
-
-1. Three unique scroll-stopping hooks.
-2. Primary Ad Text using the AIDA framework:
-   - Attention
-   - Interest
-   - Desire
-   - Action
-3. Two short and compelling headlines.
-4. Best recommended CTA button with a reason.
-5. Audience targeting:
-   - Relevant age range, if appropriate
-   - Job titles or demographics, if relevant
-   - Relevant interests and behaviours
-   - Geographic location only if supplied
-6. One professional image/video creative concept.
-7. One detailed AI image-generation prompt.
-8. Three suggestions to improve campaign performance.
-9. A short list of missing information, if any, that would improve this campaign.
-
-Make the final output clear, specific, actionable and ready for review before launching.
- Create a complete, high-converting Meta ad campaign for:
-- Product Name: {product_name}
+BUSINESS DETAILS:
+- Product/Service: {product_name}
 - Target Audience: {target_audience}
 - Target Location: {target_location}
-- Main Benefit / Offer: {benefit}
-Important Rules:
-- Never invent discounts, prices, guarantees, savings, or free offers.
-- Use only facts and offers provided by the user.
-- If information is missing, do not make assumptions.
-- Make all advertising claims realistic and verifiable.
-- Keep audience targeting relevant to the user's specified market.
-Use only the specified target location. Do not suggest other countries.
-Recommend a realistic age range, such as 25-45, where appropriate.
-Never mix age ranges with percentages.
+- Main Benefit/Offer: {benefit}
 
-Provide:
-1. 3 Scroll-Stopping Hooks
-2. Primary Text (using AIDA framework: Attention, Interest, Desire, Action)
-3. 2 Headlines (short & punchy)
-4. Recommended Call-to-Action (CTA) Button
-5. Detailed Audience Targeting Suggestions (Interests & Demographics)
-6. 1 Image/Video Creative Concept & Prompt
+CAMPAIGN REQUIREMENTS:
+
+1. Campaign Objective
+Recommend the most suitable Meta Ads objective and explain why.
+
+2. Three Powerful Ad Hooks
+Create three different attention-grabbing hooks.
+
+3. Primary Ad Copy
+Write persuasive copy using the AIDA framework:
+Attention, Interest, Desire and Action.
+
+4. Headlines
+Provide three short, compelling headlines.
+
+5. Description and CTA
+Recommend the best CTA button and explain why.
+
+6. Audience Targeting
+Suggest relevant age range, location, demographics, interests and behaviours.
+
+7. Creative Strategy
+Provide two different image/video concepts.
+
+8. AI Image Generation Prompts
+Write two detailed, realistic prompts suitable for advertising creatives.
+Do not include text overlays in the image.
+
+9. Campaign Testing Strategy
+Suggest a practical A/B testing plan and key performance metrics.
+
+10. Missing Information
+List any important information that could improve campaign performance.
+
+IMPORTANT RULES:
+- Never invent product features, testimonials, discounts or guarantees.
+- Do not promise guaranteed sales or results.
+- Do not assume a budget that was not provided.
+- Use only the specified target location.
+- Keep recommendations relevant to the supplied business and audience.
+- Keep all claims realistic and verifiable.
+- Use professional, clear and persuasive language.
+- Format the output with clear headings and bullet points.
 """
+
         try:
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
                 contents=prompt,
             )
+
             result = response.text
             result_html = Markup(
-    markdown.markdown(
-        escape(result),
-        extensions=["extra", "sane_lists"]
-    )
-)
+                markdown.markdown(
+                    escape(result),
+                    extensions=["extra", "sane_lists"]
+                )
+            )
+
             session["usage_count"] += 1
+
             if session["usage_count"] >= 3:
                 paywall = True
+
         except Exception as e:
             result = f"Error generating ad: {str(e)}"
             result_html = escape(result)
+
     return render_template_string(
         HTML_TEMPLATE,
         result=result,
         result_html=result_html,
         paywall=paywall,
         usage_count=session.get("usage_count", 0)
+    )
+
+
+@app.route("/download-pdf", methods=["POST"])
+def download_pdf():
+    from io import BytesIO
+    from flask import send_file
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.utils import simpleSplit
+
+    campaign_text = request.form.get("campaign_text", "")
+    if not campaign_text.strip():
+        return "No campaign content to download", 400
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    width, height = A4
+    y = height - 50
+
+    pdf.setFont("Helvetica-Bold", 16)
+    pdf.drawString(50, y, "Social Genius AI - Campaign")
+    y -= 35
+    pdf.setFont("Helvetica", 10)
+
+    for paragraph in campaign_text.splitlines():
+        lines = simpleSplit(paragraph, "Helvetica", 10, width - 100)
+        for line in lines or [""]:
+            if y < 50:
+                pdf.showPage()
+                y = height - 50
+                pdf.setFont("Helvetica", 10)
+            pdf.drawString(50, y, line)
+            y -= 15
+
+    pdf.save()
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="Social_Genius_AI_Campaign.pdf",
+        mimetype="application/pdf"
     )
 
 if __name__ == "__main__":
