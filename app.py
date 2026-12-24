@@ -154,7 +154,45 @@ def home():
         benefit = request.form.get("benefit")
 
         prompt = f"""
-You are an expert Meta Ads copywriter. Create a complete, high-converting Meta ad campaign for:
+You are a senior Meta Ads strategist and performance copywriter.
+
+Create a professional, practical and product-specific Meta Ads campaign using ONLY the information supplied below.
+
+BUSINESS INFORMATION:
+- Product / Service: {product_name}
+- Target Audience: {target_audience}
+- Main Benefit / Offer: {benefit}
+
+IMPORTANT RULES:
+1. Never invent product features, prices, discounts, guarantees, statistics or customer results.
+2. Never assume a country, city or geographic market. Use only locations explicitly provided.
+3. Make all ad copy relevant to the supplied product and audience.
+4. Avoid generic AI-generated language and exaggerated promises.
+5. If information is missing, clearly mention what needs confirmation.
+6. Keep the copy natural, persuasive and suitable for Meta advertising policies.
+
+GENERATE THESE SECTIONS:
+
+1. Three unique scroll-stopping hooks.
+2. Primary Ad Text using the AIDA framework:
+   - Attention
+   - Interest
+   - Desire
+   - Action
+3. Two short and compelling headlines.
+4. Best recommended CTA button with a reason.
+5. Audience targeting:
+   - Relevant age range, if appropriate
+   - Job titles or demographics, if relevant
+   - Relevant interests and behaviours
+   - Geographic location only if supplied
+6. One professional image/video creative concept.
+7. One detailed AI image-generation prompt.
+8. Three suggestions to improve campaign performance.
+9. A short list of missing information, if any, that would improve this campaign.
+
+Make the final output clear, specific, actionable and ready for review before launching.
+""" Create a complete, high-converting Meta ad campaign for:
 - Product Name: {product_name}
 - Target Audience: {target_audience}
 - Target Location: {target_location}
