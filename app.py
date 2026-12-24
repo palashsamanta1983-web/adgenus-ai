@@ -192,7 +192,7 @@ GENERATE THESE SECTIONS:
 9. A short list of missing information, if any, that would improve this campaign.
 
 Make the final output clear, specific, actionable and ready for review before launching.
-""" Create a complete, high-converting Meta ad campaign for:
+ Create a complete, high-converting Meta ad campaign for:
 - Product Name: {product_name}
 - Target Audience: {target_audience}
 - Target Location: {target_location}
