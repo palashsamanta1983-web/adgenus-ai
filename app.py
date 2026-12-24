@@ -2,7 +2,8 @@ import os
 from flask import Flask, render_template_string, request, session
 from dotenv import load_dotenv
 from google import genai
-
+import markdown
+from markupsafe import Markup, escape
 load_dotenv()
 
 app = Flask(__name__)
@@ -40,6 +41,32 @@ fbq('track', 'PageView');
 <!-- End Meta Pixel Code -->
     <title>Social Genius AI - High-Converting Meta Ads Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+    .campaign-result h1,
+    .campaign-result h2,
+    .campaign-result h3 {
+        color: #60a5fa;
+        font-weight: bold;
+        margin-top: 18px;
+        margin-bottom: 8px;
+    }
+
+    .campaign-result p {
+        margin-bottom: 12px;
+        line-height: 1.7;
+    }
+
+    .campaign-result ul,
+    .campaign-result ol {
+        margin: 10px 0 15px 24px;
+        list-style: disc;
+    }
+
+    .campaign-result strong {
+        color: #34d399;
+    }
+</style>
 </head>
 <body class="bg-gray-900 text-white min-h-screen flex flex-col items-center py-10 px-4">
 
@@ -80,6 +107,12 @@ fbq('track', 'PageView');
                 <label class="block text-sm font-medium text-gray-300">Target Audience</label>
                 <input type="text" name="target_audience" required placeholder="e.g. Homeowners, outdoor lovers" class="w-full mt-1 p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500 text-white">
             </div>
+            <div>
+    <label class="block text-sm font-medium text-gray-300">Target Location</label>
+    <input type="text" name="target_location" required
+    placeholder="e.g. India, West Bengal, USA"
+    class="w-full mt-1 p-3 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500 text-white">
+</div>
 
             <div>
                 <label class="block text-sm font-medium text-gray-300">Main Benefit / Offer</label>
@@ -94,7 +127,7 @@ fbq('track', 'PageView');
         {% if result %}
         <div class="mt-8 p-6 bg-gray-900 rounded-xl border border-gray-700">
             <h2 class="text-xl font-bold mb-4 text-green-400">🔥 Your Generated Ad Campaign:</h2>
-            <div class="text-gray-200 whitespace-pre-wrap leading-relaxed">{{ result }}</div>
+            <div class="text-gray-200 whitespace-pre-wrap leading-relaxed">{{ result_html }}</div>
         </div>
         {% endif %}
     </div>
@@ -110,20 +143,31 @@ def home():
 
     paywall = session["usage_count"] >= 3
     result = None
-
+    result_html = None
     if request.method == "POST":
         if paywall:
             return render_template_string(HTML_TEMPLATE, paywall=True, usage_count=session["usage_count"])
 
         product_name = request.form.get("product_name")
         target_audience = request.form.get("target_audience")
+        target_location = request.form.get("target_location")
         benefit = request.form.get("benefit")
 
         prompt = f"""
 You are an expert Meta Ads copywriter. Create a complete, high-converting Meta ad campaign for:
 - Product Name: {product_name}
 - Target Audience: {target_audience}
+- Target Location: {target_location}
 - Main Benefit / Offer: {benefit}
+Important Rules:
+- Never invent discounts, prices, guarantees, savings, or free offers.
+- Use only facts and offers provided by the user.
+- If information is missing, do not make assumptions.
+- Make all advertising claims realistic and verifiable.
+- Keep audience targeting relevant to the user's specified market.
+Use only the specified target location. Do not suggest other countries.
+Recommend a realistic age range, such as 25-45, where appropriate.
+Never mix age ranges with percentages.
 
 Provide:
 1. 3 Scroll-Stopping Hooks
@@ -135,17 +179,29 @@ Provide:
 """
         try:
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=prompt,
             )
             result = response.text
+            result_html = Markup(
+    markdown.markdown(
+        escape(result),
+        extensions=["extra", "sane_lists"]
+    )
+)
             session["usage_count"] += 1
             if session["usage_count"] >= 3:
                 paywall = True
         except Exception as e:
             result = f"Error generating ad: {str(e)}"
-
-    return render_template_string(HTML_TEMPLATE, result=result, paywall=paywall, usage_count=session.get("usage_count", 0))
+            result_html = escape(result)
+    return render_template_string(
+        HTML_TEMPLATE,
+        result=result,
+        result_html=result_html,
+        paywall=paywall,
+        usage_count=session.get("usage_count", 0)
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
