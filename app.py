@@ -137,7 +137,13 @@ fbq('track', 'PageView');
         </div>
         {% endif %}
     </div>
-
+{% if ad_generated %}
+<script>
+    if (typeof fbq === 'function') {
+        fbq('trackCustom', 'AdGenerated');
+    }
+</script>
+{% endif %}
 </body>
 </html>
 """
@@ -152,6 +158,7 @@ def home():
     paywall = session["usage_count"] >= 3
     result = None
     result_html = None
+    ad_generated = False
 
     if request.method == "POST":
         if paywall:
@@ -229,6 +236,7 @@ IMPORTANT RULES:
             )
 
             result = response.text
+            ad_generated = True
             result_html = Markup(
                 markdown.markdown(
                     escape(result),
@@ -249,6 +257,7 @@ IMPORTANT RULES:
         HTML_TEMPLATE,
         result=result,
         result_html=result_html,
+        ad_generated=ad_generated,
         paywall=paywall,
         usage_count=session.get("usage_count", 0)
     )
