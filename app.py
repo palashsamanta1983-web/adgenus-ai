@@ -1,6 +1,10 @@
 import os
 from flask import Flask, render_template_string, request, session, jsonify
-from polar_sdk.webhooks import validate_event
+from polar.v2026_10.webhooks import (
+    PolarWebhookUnknownTypeError,
+    PolarWebhookVerificationError,
+    validate_event,
+)
 from dotenv import load_dotenv
 from google import genai
 import markdown
@@ -370,6 +374,24 @@ def download_pdf():
         download_name="Social_Genius_AI_Campaign.pdf",
         mimetype="application/pdf"
     )
+@app.route("/api/webhooks", methods=["POST"])
+def polar_webhook():
+    try:
+        event = validate_event(
+            request.get_data(),
+            dict(request.headers),
+            os.environ["POLAR_WEBHOOK_SECRET"]
+        )
 
+    except PolarWebhookVerificationError:
+        return "", 403
+
+    except PolarWebhookUnknownTypeError:
+        return "", 202
+
+    if event.type == "order.paid":
+        print("Polar payment successfully received:", event.data.id)
+
+    return "", 202
 if __name__ == "__main__":
     app.run(debug=True)
