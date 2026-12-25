@@ -1,9 +1,15 @@
 import os
-from flask import Flask, render_template_string, request, session
+from flask import Flask, render_template_string, request, session, jsonify
+from polar_sdk.webhooks import validate_event
 from dotenv import load_dotenv
 from google import genai
 import markdown
 from markupsafe import Markup, escape
+from polar.v2026_10.webhooks import (
+    PolarWebhookUnknownTypeError,
+    PolarWebhookVerificationError,
+    validate_event,
+)
 load_dotenv()
 
 app = Flask(__name__)

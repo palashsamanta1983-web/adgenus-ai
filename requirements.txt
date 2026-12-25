@@ -4,3 +4,4 @@ python-dotenv
 gunicorn
 markdown
 reportlab
+polar-sdk==1.9.0
